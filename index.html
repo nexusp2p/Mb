@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EAGLE-EYE FORENSIC COMMAND</title>
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --neon: #00ffcc; --bg: #010409; --panel: #0d1117; --danger: #f85149; }
+        * { box-sizing: border-box; font-family: 'Courier New', monospace; margin: 0; padding: 0; }
+        body { background: var(--bg); color: #c9d1d9; overflow-x: hidden; padding-bottom: 80px; }
+        .glass { background: var(--panel); border: 1px solid #30363d; padding: 20px; border-radius: 12px; margin: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+        input { width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #30363d; color: var(--neon); border-radius: 8px; outline: none; }
+        .btn-main { background: var(--neon); color: #000; padding: 18px; width: 100%; border: none; border-radius: 8px; font-weight: 900; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; }
+        h4 { color: var(--neon); margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        
+        /* 100% PROFESSIONAL ORBITAL RADAR */
+        #radar-ui { display:none; position:fixed; inset:0; background:radial-gradient(circle, #0d1117 0%, #010409 100%); z-index:99999; flex-direction:column; align-items:center; justify-content:center; }
+        .radar-box { position: relative; width: 300px; height: 300px; border: 2px solid #004433; border-radius: 50%; overflow: hidden; }
+        .globe { position: absolute; inset: 40px; border: 1px solid #004433; border-radius: 50%; background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/World_map_blank_without_borders.svg/1000px-World_map_blank_without_borders.svg.png'); background-size: cover; opacity: 0.2; animation: rotG 40s linear infinite; }
+        .sweep { position: absolute; width: 100%; height: 100%; background: conic-gradient(from 0deg, transparent 50%, rgba(0,255,204,0.5) 100%); animation: sweep 3s linear infinite; }
+        @keyframes sweep { from {transform: rotate(0deg)} to {transform: rotate(360deg)} }
+        @keyframes rotG { from {background-position: 0 0;} to {background-position: 1000px 0;} }
+
+        /* NAVIGATION */
+        .nav { position: fixed; bottom: 0; width: 100%; background: #000; display: flex; justify-content: space-around; padding: 15px 0; border-top: 1px solid #333; z-index: 10000; }
+        .nav-item { color: #8b949e; font-size: 10px; font-weight: bold; cursor: pointer; text-align: center; }
+        .nav-item.active { color: var(--neon); }
+        #toast { visibility: hidden; min-width: 250px; background: var(--neon); color: #000; padding: 16px; border-radius: 10px; position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 100000; text-align: center; font-weight: bold; }
+        #toast.show { visibility: visible; }
+        .legal-text { font-size: 11px; line-height: 1.6; color: #8b949e; text-align: justify; height: 300px; overflow-y: auto; padding-right: 10px; }
+    </style>
+</head>
+<body onload="checkSession()">
+
+<div id="toast">SYSTEM ONLINE</div>
+
+<div id="radar-ui">
+    <div style="color:var(--neon); margin-bottom:15px; letter-spacing:4px; font-weight:bold;">GSM FORENSIC RADAR</div>
+    <div class="radar-box"><div class="globe"></div><div class="sweep"></div></div>
+    <div id="term-log" style="font-size:10px; margin-top:20px; color:var(--neon); text-align:center; height:80px; width:80%;"></div>
+</div>
+
+<div id="ui-login" style="height:100vh; display:flex; flex-direction:column; justify-content:center; padding:20px; text-align:center;">
+    <h1 onclick="admTrig()" style="color:var(--neon); font-size:45px; letter-spacing:10px; cursor:pointer;">EAGLE-EYE</h1>
+    <div class="glass">
+        <input type="tel" id="uid" placeholder="NODE ID (PHONE)">
+        <label style="font-size:10px; color:#8b949e; display:block; text-align:left; margin-top:10px;">
+            <input type="checkbox" id="tc"> I certify I am an authorized agent and agree to the <b>Privacy Policy</b> & <b>TOS</b>.
+        </label>
+        <button class="btn-main" onclick="login(false)" style="margin-top:20px;">ESTABLISH LINK</button>
+    </div>
+</div>
+
+<div id="ui-app" style="display:none;">
+    <div class="glass" style="background:var(--neon); color:#000; border-radius:0 0 15px 15px; margin-top:0;">
+        <marquee id="broad" style="font-weight:bold; font-size:11px;"></marquee>
+        <div style="margin-top:10px;">RESERVE: <span id="bal" style="font-size:32px; font-weight:bold;">0.00</span></div>
+        <div id="nid-display" style="font-size:9px; font-weight:bold; opacity:0.6;"></div>
+    </div>
+
+    <div id="t-rec" class="tab-content">
+        <h4>[ FORENSIC EXTRACTION ]</h4>
+        <div class="glass">
+            <input id="imei" placeholder="TARGET IMEI">
+            <div style="display:flex; gap:10px;"><input id="mcc" placeholder="MCC"><input id="mnc" placeholder="MNC"></div>
+            <div style="display:flex; gap:10px;"><input id="lac" placeholder="LAC"><input id="cid" placeholder="CELL ID"></div>
+            <button class="btn-main" onclick="runTrace()">EXECUTE SEARCH</button>
+        </div>
+    </div>
+
+    <div id="t-wal" class="tab-content" style="display:none;">
+        <h4>[ REPLENISH RESERVE ]</h4>
+        <div class="glass">
+            <input id="p-amt" type="number" placeholder="AMOUNT NGN">
+            <button class="btn-main" onclick="pPay()" style="background:#fff;">AUTO-FUND (PAYSTACK)</button>
+            <div style="margin:20px 0; font-size:10px; text-align:center; color:#58a6ff;">--- MANUAL VERIFICATION ---</div>
+            <p>BANK: <b id="db-n"></b> | ACC: <b id="db-a" style="color:var(--neon)"></b></p>
+            <p>USDT (TRC20): <br><small id="db-u" style="color:var(--neon); word-break:break-all;"></small></p>
+            <input id="m-amt" placeholder="AMOUNT PAID"><input id="m-tx" placeholder="REF/TXID">
+            <button class="btn-main" onclick="sProof()" style="background:none; border:1px solid var(--neon); color:var(--neon);">SUBMIT PROOF</button>
+        </div>
+    </div>
+
+    <div id="t-leg" class="tab-content" style="display:none;">
+        <div class="glass">
+            <h4>[ ABOUT EAGLE-EYE ]</h4>
+            <p class="legal-text">Eagle-Eye is a specialized digital forensic command unit designed for GSM triangulation and asset recovery. Our technology interfaces with global tower registries to provide real-time geographic data for authorized personnel.</p>
+        </div>
+        <div class="glass">
+            <h4>[ PRIVACY POLICY ]</h4>
+            <div class="legal-text">
+                1. DATA COLLECTION: We do not store target location data after the report is generated.<br>
+                2. LOGGING: User IDs and IMEI queries are logged for judicial accountability.<br>
+                3. ENCRYPTION: All data transfers are secured via 256-bit SSL encryption.<br>
+                4. THIRD PARTIES: Location data is sourced from OpenCellID and Nominatim.
+            </div>
+        </div>
+        <div class="glass">
+            <h4>[ TERMS OF SERVICE ]</h4>
+            <div class="legal-text">
+                - You agree to use this tool only for legal asset recovery or authorized forensic investigation.<br>
+                - Unauthorized tracking of individuals without consent or judicial warrant is strictly prohibited.<br>
+                - Credits are non-refundable once a successful triangulation has been performed.<br>
+                - The system "Operator" is solely responsible for the legal use of the dossiers generated.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="ui-admin" style="display:none; padding:10px;">
+    <h2 style="color:var(--danger); text-align:center; padding:20px;">COMMAND CENTER</h2>
+    <div class="glass" style="border-color:var(--danger);">
+        <h4 style="color:var(--danger);">PENDING PROOFS</h4>
+        <div style="overflow-x:auto;"><table style="width:100%; font-size:10px;"><thead style="color:var(--danger)"><tr><th>USER</th><th>AMT</th><th>REF</th><th>ACTION</th></tr></thead><tbody id="pb"></tbody></table></div>
+    </div>
+    <div class="glass" style="border-color:var(--danger);">
+        <h4 style="color:var(--danger);">SYSTEM CONFIG</h4>
+        <input id="c-bn" placeholder="BANK NAME"><input id="c-ba" placeholder="BANK ACC">
+        <input id="c-br" placeholder="BROADCAST"><input id="c-us" placeholder="USDT ADDR">
+        <div style="display:flex; gap:10px;"><input id="c-ng" placeholder="FEE NGN"><input id="c-uf" placeholder="FEE USD"></div>
+        <button class="btn-main" style="background:var(--danger); color:#fff;" onclick="saveConfig()">SAVE OVERWRITE</button>
+    </div>
+    <button class="btn-main" onclick="lo()" style="margin:15px; background:#333; color:#fff;">EXIT ADMIN</button>
+</div>
+
+<div id="m-prompt" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.98); z-index:99999; align-items:center; justify-content:center;">
+    <div class="glass" style="width:85%; border-color:var(--danger);">
+        <h3 style="color:var(--danger);">ROOT ACCESS</h3>
+        <input type="email" id="adm-e" placeholder="EMAIL"><input type="password" id="adm-p" placeholder="SECURITY KEY">
+        <button class="btn-main" style="background:var(--danger); color:#fff;" onclick="authAdmin()">ESTABLISH ROOT LINK</button>
+    </div>
+</div>
+
+<div class="nav" id="nav-bar" style="display:none;">
+    <div class="nav-item active" onclick="nv('rec', this)">SCAN</div>
+    <div class="nav-item" onclick="nv('wal', this)">RESERVE</div>
+    <div class="nav-item" onclick="nv('leg', this)">LEGAL</div>
+    <div class="nav-item" onclick="lo()">EXIT</div>
+</div>
+
+<script>
+    let GAS = "https://script.google.com/macros/s/AKfycbxFjFnEkXqZ7FNwgzXCtJPBcTgMHIwzrp2qm5hNndIgW4HE6nnPtOUFW5kp0vQGpxpL8A/exec"; 
+    let PK = ""; let UID = ""; let clks = 0;
+
+    function toast(m){ let x=document.getElementById("toast"); x.innerText=m; x.className="show"; setTimeout(()=>x.className="",3000); }
+    function admTrig(){ clks++; if(clks>=6){ document.getElementById('m-prompt').style.display='flex'; clks=0; } }
+
+    async function login(bypass=false){
+        if(!bypass && !document.getElementById('tc').checked) return toast("ACCEPT LEGAL TERMS");
+        UID = document.getElementById('uid').value || localStorage.getItem('e_uid');
+        if(!UID) return;
+        const r = await fetch(`${GAS}?action=login&phone=${encodeURIComponent(UID)}`).then(r=>r.json());
+        localStorage.setItem('e_uid', UID);
+        document.getElementById('ui-login').style.display='none';
+        document.getElementById('ui-app').style.display='block';
+        document.getElementById('nav-bar').style.display='flex';
+        document.getElementById('bal').innerText = r.bal.toFixed(2);
+        document.getElementById('db-n').innerText = r.config.Bank_Name;
+        document.getElementById('db-a').innerText = r.config.Bank_Acc;
+        document.getElementById('db-u').innerText = r.config.USDT;
+        document.getElementById('broad').innerText = r.config.Broadcast;
+        document.getElementById('nid-display').innerText = "NODE:"+UID;
+        PK = r.ps;
+    }
+
+    async function authAdmin(){
+        let e=document.getElementById('adm-e').value, p=document.getElementById('adm-p').value;
+        const res = await fetch(`${GAS}?action=admin_login&email=${e}&pass=${p}`).then(r=>r.json());
+        if(res.status==="AUTHORIZED"){
+            localStorage.setItem('ae',e); localStorage.setItem('ap',p);
+            document.getElementById('m-prompt').style.display='none';
+            document.getElementById('ui-login').style.display='none';
+            document.getElementById('ui-app').style.display='none';
+            document.getElementById('nav-bar').style.display='none';
+            document.getElementById('ui-admin').style.display='block';
+            loadP();
+        } else toast("ACCESS DENIED");
+    }
+
+    async function runTrace(){
+        const im = document.getElementById('imei').value; if(!im) return toast("IMEI REQUIRED");
+        document.getElementById('radar-ui').style.display='flex';
+        const log = document.getElementById('term-log'); log.innerHTML = "";
+        const lines = ["> UPLINK SECURED...", "> INTERCEPTING GSM...", "> ANALYZING TOWER DATA...", "> TRIANGULATING...", "> GENERATING JUDICIAL REPORT..."];
+        let l=0; let itv = setInterval(()=>{ if(l<lines.length){ log.innerHTML+=`<div>${lines[l]}</div>`; l++; } else clearInterval(itv); }, 1500);
+
+        const q = `&phone=${UID}&imei=${im}&mcc=${document.getElementById('mcc').value}&mnc=${document.getElementById('mnc').value}&lac=${document.getElementById('lac').value}&cid=${document.getElementById('cid').value}`;
+        const res = await fetch(`${GAS}?action=forensic_search`+q).then(r=>r.json());
+        if(res.status==="SUCCESS"){
+            document.getElementById('bal').innerText = res.new_bal.toFixed(2);
+            setTimeout(()=>{
+                const { jsPDF } = window.jspdf; const doc = new jsPDF();
+                const cID = "EE-DOSSIER-" + Math.random().toString(36).substr(2, 6).toUpperCase();
+                doc.setFillColor(30,30,30); doc.rect(0,0,210,20,'F');
+                doc.setTextColor(0,255,204); doc.setFontSize(16); doc.text("OFFICIAL FORENSIC DOSSIER", 105, 13, {align:"center"});
+                doc.setTextColor(0,0,0); doc.setFontSize(10); doc.setFont("courier","bold");
+                doc.text("CASE ID: " + cID, 20, 35); doc.text("IMEI: " + res.imei, 20, 42);
+                doc.text("LOCATION IDENTIFIED:", 20, 55);
+                doc.setFont("courier","normal"); doc.text(doc.splitTextToSize(res.address, 165), 20, 62);
+                doc.text("DIGITAL SEAL: " + btoa(cID), 20, 110);
+                doc.save(`REPORT_${res.imei}.pdf`);
+                document.getElementById('radar-ui').style.display='none';
+            }, 8000);
+        } else { toast(res.status); document.getElementById('radar-ui').style.display='none'; }
+    }
+
+    function nv(t,e){
+        document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');
+        document.getElementById('t-'+t).style.display='block';
+        document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active')); e.classList.add('active');
+    }
+
+    async function loadP(){
+        const r = await fetch(`${GAS}?action=get_pending&email=${localStorage.getItem('ae')}&pass=${localStorage.getItem('ap')}`).then(r=>r.json());
+        let b=document.getElementById('pb'); b.innerHTML="";
+        r.logs.forEach((l,i)=>{ if(l[5]==="PENDING") b.innerHTML+=`<tr><td>${l[1]}</td><td>${l[2]}</td><td>${l[4]}</td><td><button onclick="proc(${i})" style="color:var(--neon); background:none; border:1px solid var(--neon);">OK</button></td></tr>`; });
+    }
+
+    async function proc(i){ await fetch(`${GAS}?action=process_proof&email=${localStorage.getItem('ae')}&pass=${localStorage.getItem('ap')}&row=${i}&decision=APPROVE`); loadP(); toast("APPROVED"); }
+    function pPay(){ let a=document.getElementById('p-amt').value; PaystackPop.setup({key:PK,email:UID+"@ee.com",amount:a*100,callback:()=>login(true)}).openIframe(); }
+    function sProof(){ fetch(`${GAS}?action=submit_proof&phone=${UID}&amount=${document.getElementById('m-amt').value}&txid=${document.getElementById('m-tx').value}`).then(()=>toast("SENT")); }
+    function saveConfig(){ const q=`&email=${localStorage.getItem('ae')}&pass=${localStorage.getItem('ap')}&fee_ngn=${document.getElementById('c-ng').value}&fee_usd=${document.getElementById('c-uf').value}&bank_name=${document.getElementById('c-bn').value}&bank_acc=${document.getElementById('c-ba').value}&usdt=${document.getElementById('c-us').value}&broadcast=${document.getElementById('c-br').value}`; fetch(`${GAS}?action=update_settings`+q).then(()=>toast("SAVED")); }
+    function checkSession(){ if(localStorage.getItem('e_uid')) login(true); }
+    function lo(){ localStorage.clear(); location.reload(); }
+</script>
+</body>
+</html>
